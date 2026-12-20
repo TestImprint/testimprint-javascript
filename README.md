@@ -54,10 +54,20 @@ Already have a Playwright project? [Preview a report locally](packages/testimpri
 4. Run the CLI against a JUnit XML report from your test runner.
 
 ```sh
-node packages/cli/dist/index.js import junit.xml --report-id checkout-build-42
+npx testimprint import junit.xml --report-id checkout-build-42
 ```
 
 Keep the report ID when retrying an upload. Change it for each new execution and include a shard or matrix identifier where applicable. A reused ID with different results returns HTTP 409.
+
+## Compatibility
+
+| Tool | Runtime | TestImprint Cloud private beta | Self-hosted |
+| --- | --- | --- | --- |
+| CLI | Node.js 22 or 24 | Import, inspect and dispatch with an approved workspace and matching permissions | Same commands against your configured origin |
+| SDK | Node.js 22 or 24, ESM or CommonJS | Projects, environments, tests, suites, imports and run verdicts | Also verify signed webhooks on the server |
+| Playwright reporter | Node.js 22 or 24 with Playwright Test | Local preview or authenticated upload | Local preview or upload to a configured server |
+
+Use a server that supports the report import API and quality verdicts. When reporting a problem, include the package version and your server version or Cloud deployment type. Check the [support policy](https://github.com/TestImprint/.github/blob/main/SUPPORT.md) before sharing an example.
 
 ## Package boundaries
 
@@ -66,6 +76,10 @@ The client exposes projects, environments, test flows, suites, runs and reports.
 ## Development
 
 Each package has a separate public npm manifest and license. The repository root is private to npm. Run `npm run check` to type-check all packages, build them, run the tests and inspect the files each npm archive will include. The CI workflow exercises Node.js 22 and 24 on Linux, macOS and Windows.
+
+The release source for the CLI, SDK and reporter is this repository. The SDK uses a small public contract in [types.ts](packages/sdk/src/types.ts). Run `npm ci` followed by `npm run build --workspace @testimprint-dev/sdk` to produce ESM and CommonJS declarations in `packages/sdk/dist`. No separate application checkout or private API schema is required.
+
+After building, `npm run test:packed` installs the three archives in a temporary project, compiles a typed consumer and exercises the published entry points. The [synthetic checkout fixture](test/fixtures/checkout-retry.json) contains a retry of one test within one report. A retry of the same upload reuses the report ID. A new execution or shard must supply a fresh ID.
 
 Please include the package version, Node.js version and a minimal synthetic reproduction when [reporting a bug](https://github.com/TestImprint/testimprint-javascript/issues). Remove credentials, customer data and private test output before sharing examples.
 

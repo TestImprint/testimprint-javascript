@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "framework": "playwright",
+  "reportId": "synthetic-checkout-17-shard-1",
+  "results": [
+    {
+      "testId": "cart-shipping",
+      "title": "Free shipping at exactly $50",
+      "status": "passed",
+      "retries": 1,
+      "attempts": [
+        { "status": "failed", "duration": 12, "message": "Synthetic first attempt" },
+        { "status": "passed", "duration": 9 }
+      ]
+    },
+    { "testId": "cart-duties", "title": "Calculate international duties", "status": "skipped" }
+  ]
+}
