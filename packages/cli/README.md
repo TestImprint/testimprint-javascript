@@ -1,9 +1,9 @@
-# @testimprint/cli
+# @testimprint-dev/cli
 
 Import JUnit reports from existing test jobs, dispatch TestImprint suites and inspect the final release verdict. Requires Node.js 22 or later.
 
 ```sh
-npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.0/testimprint-cli-0.2.0.tgz
+npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-dev-cli-0.2.1.tgz
 npx testimprint --help
 ```
 

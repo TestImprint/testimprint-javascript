@@ -8,7 +8,7 @@
  *
  * @example
  * ```ts
- * import { parseWebhookEvent } from "@testimprint/sdk/webhooks";
+ * import { parseWebhookEvent } from "@testimprint-dev/sdk/webhooks";
  *
  * app.post("/testimprint-hooks", express.raw({ type: "application/json" }), (req, res) => {
  *   try {

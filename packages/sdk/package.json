@@ -1,6 +1,6 @@
 {
-  "name": "@testimprint/sdk",
-  "version": "0.2.0",
+  "name": "@testimprint-dev/sdk",
+  "version": "0.2.1",
   "description": "TypeScript client for TestImprint. Import test results, dispatch suites and wait for release verdicts.",
   "license": "MIT",
   "type": "module",

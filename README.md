@@ -4,18 +4,20 @@ Upload test results from an existing CI job, run a saved test suite, or report P
 
 | If you want to… | Start here |
 | --- | --- |
-| Send JUnit XML or TestImprint JSON from any test runner | [`@testimprint/cli`](packages/cli) |
-| Integrate a release gate into a Node.js service | [`@testimprint/sdk`](packages/sdk) |
+| Send JUnit XML or TestImprint JSON from any test runner | [`@testimprint-dev/cli`](packages/cli) |
+| Integrate a release gate into a Node.js service | [`@testimprint-dev/sdk`](packages/sdk) |
 | Capture Playwright results, steps and retries | [`testimprint-playwright`](packages/testimprint-playwright) |
 
 ## Install from the GitHub release
 
-Use the [v0.2.0 release](https://github.com/TestImprint/testimprint-javascript/releases/tag/v0.2.0) archives with npm. Pick the package you need. The reporter requires an existing Playwright Test project.
+The CLI and SDK use the `@testimprint-dev` scope. The `@testimprint` scope on the npm registry is unaffiliated with TestImprint. If you used the original GitHub archives, update your SDK imports to `@testimprint-dev/sdk` when upgrading. The `testimprint` command and `testimprint-playwright` package name stay the same.
+
+Use the [v0.2.1 release](https://github.com/TestImprint/testimprint-javascript/releases/tag/v0.2.1) archives with npm. Pick the package you need. The reporter requires an existing Playwright Test project.
 
 ```sh
-npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.0/testimprint-cli-0.2.0.tgz
-npm install https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.0/testimprint-sdk-0.2.0.tgz
-npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.0/testimprint-playwright-0.2.0.tgz
+npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-dev-cli-0.2.1.tgz
+npm install https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-dev-sdk-0.2.1.tgz
+npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-playwright-0.2.1.tgz
 ```
 
 When the CLI is installed in your project, run `npx testimprint --help`.

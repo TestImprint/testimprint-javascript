@@ -8,8 +8,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { TestImprintClient, createClient, TestImprintError } from "@testimprint/sdk";
-import { verifyWebhookSignature } from "@testimprint/sdk/webhooks";
+import { TestImprintClient, createClient, TestImprintError } from "@testimprint-dev/sdk";
+import { verifyWebhookSignature } from "@testimprint-dev/sdk/webhooks";
 
 const token = "fixture-only";
 const xml = '<testsuite name="cart" tests="1"><testcase name="checkout"/></testsuite>';
@@ -88,8 +88,8 @@ async function cli({ apiUrl, home }, args, input = "", key = token) {
 
 test("SDK resolves ESM, CommonJS and webhook entry points", () => {
   const require = createRequire(import.meta.url);
-  assert.equal(typeof require("@testimprint/sdk").TestImprintClient, "function");
-  assert.equal(typeof require("@testimprint/sdk/webhooks").parseWebhookEvent, "function");
+  assert.equal(typeof require("@testimprint-dev/sdk").TestImprintClient, "function");
+  assert.equal(typeof require("@testimprint-dev/sdk/webhooks").parseWebhookEvent, "function");
   assert.equal(verifyWebhookSignature({ rawBody: "{}", signature: "", secret: "" }), false);
 });
 

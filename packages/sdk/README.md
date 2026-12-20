@@ -1,9 +1,9 @@
-# @testimprint/sdk
+# @testimprint-dev/sdk
 
 A typed Node.js client for TestImprint. Import existing results, dispatch saved tests and check release readiness. The package provides ESM and CommonJS entry points and has no runtime dependencies. Use Node.js 22 or later.
 
 ```sh
-npm install https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.0/testimprint-sdk-0.2.0.tgz
+npm install https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-dev-sdk-0.2.1.tgz
 ```
 
 ## Submit JUnit XML
@@ -12,7 +12,7 @@ Set `TESTIMPRINT_API_URL` to your server origin. Use `https://app.testimprint.co
 
 ```ts
 import { readFile } from "node:fs/promises";
-import { TestImprintClient } from "@testimprint/sdk";
+import { TestImprintClient } from "@testimprint-dev/sdk";
 
 const client = new TestImprintClient();
 const xml = await readFile("junit.xml", "utf8");
@@ -62,6 +62,6 @@ The terminal quality verdict accounts for retries and outstanding reviews. A sin
 | `imports` | `junit()`, `send()` |
 | `reports` | `listImports()`, `batches()`, `runJUnit()`, `suiteJUnit()` |
 
-For self-hosted webhook receivers, import `parseWebhookEvent` from `@testimprint/sdk/webhooks`. Pass the original request bytes as `rawBody`, the `x-testimprint-signature` header as `signature`, and the configured webhook `secret`. Webhook delivery is unavailable in the Cloud private beta.
+For self-hosted webhook receivers, import `parseWebhookEvent` from `@testimprint-dev/sdk/webhooks`. Pass the original request bytes as `rawBody`, the `x-testimprint-signature` header as `signature`, and the configured webhook `secret`. Webhook delivery is unavailable in the Cloud private beta.
 
 [JavaScript packages](https://github.com/TestImprint/testimprint-javascript) · MIT

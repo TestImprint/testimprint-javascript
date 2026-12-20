@@ -42,7 +42,7 @@ const DEFAULT_TIMEOUT_MS = 30_000;
  *
  * @example
  * ```ts
- * import { TestImprintClient } from "@testimprint/sdk";
+ * import { TestImprintClient } from "@testimprint-dev/sdk";
  *
  * const client = new TestImprintClient({ apiKey: process.env.TESTIMPRINT_API_KEY });
  *

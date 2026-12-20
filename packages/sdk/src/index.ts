@@ -1,9 +1,9 @@
 /**
- * @testimprint/sdk — Official TypeScript SDK for the TestImprint REST API.
+ * @testimprint-dev/sdk — Official TypeScript SDK for the TestImprint REST API.
  *
  * Quickstart:
  * ```ts
- * import { TestImprintClient } from "@testimprint/sdk";
+ * import { TestImprintClient } from "@testimprint-dev/sdk";
  *
  * const client = new TestImprintClient({ apiKey: process.env.TESTIMPRINT_API_KEY });
  * const me = await client.auth.whoami();
@@ -12,7 +12,7 @@
  *
  * Webhook verification lives in a sub-export:
  * ```ts
- * import { parseWebhookEvent } from "@testimprint/sdk/webhooks";
+ * import { parseWebhookEvent } from "@testimprint-dev/sdk/webhooks";
  * ```
  */
 

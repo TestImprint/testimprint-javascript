@@ -7,7 +7,7 @@ Send Playwright results to TestImprint. A test that fails once and passes on ret
 Use Node.js 22 or later in a Playwright Test project.
 
 ```sh
-npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.0/testimprint-playwright-0.2.0.tgz
+npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-playwright-0.2.1.tgz
 ```
 
 Add the reporter to `playwright.config.ts`. Use preview mode while evaluating it. This works without a TestImprint account, API key or outbound request from the reporter.
