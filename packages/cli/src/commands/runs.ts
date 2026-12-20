@@ -1,3 +1,4 @@
+import { waitForVerdict } from "../../../../shared/verification.js";
 import { projectQuery } from "./projects.js";
 import { createApiClient, type ApiClient } from "../api.js";
 import { resolveConfig } from "../config.js";
@@ -25,30 +26,29 @@ type RunRow = {
   createdAt: string;
 };
 
+export function timeoutSeconds(value: string): number {
+  const seconds = Number(value);
+  if (!/^\d+$/.test(value) || seconds < 1 || seconds > 2_147_483)
+    throw new Error("--timeout must be a whole number of seconds between 1 and 2147483.");
+  return seconds * 1000;
+}
+
 export async function waitForRun(client: ApiClient, runId: string, timeoutMs: number): Promise<WatchedRun> {
-  const start = Date.now();
-  let lastStatus = "";
-  while (true) {
-    const run = await client.request<WatchedRun>(`/api/runs/${encodeURIComponent(runId)}`);
-    if (!run.qualityVerdict)
-      throw new Error(
-        "Server did not return a quality verdict. Upgrade TestImprint before waiting on a release gate.",
-      );
-    const currentStatus = `${run.qualityVerdict.status}:${run.qualityVerdict.reasons.join(",")}`;
-    if (currentStatus !== lastStatus) {
+  return waitForVerdict<WatchedRun>(
+    runId,
+    timeoutMs,
+    POLL_INTERVAL_MS,
+    (remainingMs) =>
+      client.request(`/api/runs/${encodeURIComponent(runId)}`, {
+        signal: AbortSignal.timeout(Math.min(remainingMs, 30_000)),
+      }),
+    (run) =>
       info(
         dim(
           `  · ${new Date().toISOString().slice(11, 19)} ${statusColor(run.qualityVerdict.status)} ${run.qualityVerdict.reasons.join(", ")}`,
         ),
-      );
-      lastStatus = currentStatus;
-    }
-    if (run.qualityVerdict.terminal) return run;
-    if (Date.now() - start > timeoutMs) {
-      throw new Error(`Timed out waiting for run ${runId} after ${timeoutMs / 1000}s`);
-    }
-    await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
-  }
+      ),
+  );
 }
 
 export async function runsListCommand(opts: {
@@ -118,7 +118,7 @@ export async function runsWatchCommand(
   opts: { api?: string; timeout?: string },
 ): Promise<void> {
   const client = createApiClient(resolveConfig({ apiUrl: opts.api }));
-  const timeoutMs = (parseInt(opts.timeout ?? "300") || 300) * 1000;
+  const timeoutMs = timeoutSeconds(opts.timeout ?? "300");
   const final = await waitForRun(client, runId, timeoutMs);
   info(
     `Quality: ${statusColor(final.qualityVerdict.status)} (${final.qualityVerdict.attempts} attempt(s)) ${final.qualityVerdict.reasons.join(", ")}`,

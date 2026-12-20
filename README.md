@@ -8,9 +8,15 @@ Upload test results from an existing CI job, run a saved test suite, or report P
 | Integrate a release gate into a Node.js service | [`@testimprint-dev/sdk`](packages/sdk) |
 | Capture Playwright results, steps and retries | [`testimprint-playwright`](packages/testimprint-playwright) |
 
-## Install from npm
+## Try the 1.0.0-rc.1 prerelease
 
-Choose the package you need. Use Node.js 22 or later. Install the reporter in a project that already uses Playwright Test.
+This GitHub release candidate is available for evaluation. The current npm release stays unchanged. The proposed 1.x compatibility scope covers the documented CLI commands, flags and exit codes, the SDK’s public exports and the reporter’s configuration and report identity. Human-readable output, private files and optional server features may change. Cloud access remains invite-only.
+
+Upgrading from 0.2.1 keeps your package names, key configuration, SDK imports and Playwright test IDs. Install the three tools independently. Your package manager will need an explicit upgrade across the major version boundary. The [1.0.0-rc.1 upgrade notes](CHANGELOG.md) explain the stricter release checks and how to verify the build before adopting it.
+
+## Install the current npm version
+
+Choose the package you need. To evaluate the prerelease, use the archives below. Use Node.js 22 or later. Install the reporter in a project that already uses Playwright Test.
 
 ```sh
 npm install --save-dev @testimprint-dev/cli
@@ -22,14 +28,14 @@ npm install --save-dev testimprint-playwright
 
 The CLI and SDK use the `@testimprint-dev` scope. The `@testimprint` scope on the npm registry is unaffiliated with TestImprint. If you used the original GitHub archives, update your SDK imports to `@testimprint-dev/sdk` when upgrading. The `testimprint` command and `testimprint-playwright` package name stay the same.
 
-## Install from the GitHub release
+## Install the 1.0.0-rc.1 archives
 
-Use the [v0.2.1 release](https://github.com/TestImprint/testimprint-javascript/releases/tag/v0.2.1) archives to install a specific build. The release includes SHA-256 checksums for all three packages.
+Download the archives and `SHA256SUMS` from the [v1.0.0-rc.1 GitHub prerelease](https://github.com/TestImprint/testimprint-javascript/releases/tag/v1.0.0-rc.1). Verify their SHA-256 checksums before installing them in a test project. To try a source build, follow the development instructions below.
 
 ```sh
-npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-dev-cli-0.2.1.tgz
-npm install https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-dev-sdk-0.2.1.tgz
-npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-playwright-0.2.1.tgz
+npm install --save-dev ./testimprint-dev-cli-1.0.0-rc.1.tgz
+npm install ./testimprint-dev-sdk-1.0.0-rc.1.tgz
+npm install --save-dev ./testimprint-playwright-1.0.0-rc.1.tgz
 ```
 
 When the CLI is installed in your project, run `npx testimprint --help`.
@@ -79,7 +85,7 @@ Each package has a separate public npm manifest and license. The repository root
 
 The release source for the CLI, SDK and reporter is this repository. The SDK uses a small public contract in [types.ts](packages/sdk/src/types.ts). Run `npm ci` followed by `npm run build --workspace @testimprint-dev/sdk` to produce ESM and CommonJS declarations in `packages/sdk/dist`. No separate application checkout or private API schema is required.
 
-After building, `npm run test:packed` installs the three archives in a temporary project, compiles a typed consumer and exercises the published entry points. The [synthetic checkout fixture](test/fixtures/checkout-retry.json) contains a retry of one test within one report. A retry of the same upload reuses the report ID. A new execution or shard must supply a fresh ID.
+After building, `npm run test:packed` installs the three archives in a temporary project, compiles a typed consumer and exercises the published entry points. To save those exact verified archives, create an empty directory and run `npm run test:packed -- /path/to/that/directory`. This command never publishes to a registry. The [synthetic checkout fixture](test/fixtures/checkout-retry.json) contains a retry of one test within one report. A retry of the same upload reuses the report ID. A new execution or shard must supply a fresh ID.
 
 Please include the package version, Node.js version and a minimal synthetic reproduction when [reporting a bug](https://github.com/TestImprint/testimprint-javascript/issues). Remove credentials, customer data and private test output before sharing examples.
 

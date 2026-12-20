@@ -1,3 +1,4 @@
+import { validateDelay } from "../../../shared/verification.js";
 import { TestImprintError } from "./error.js";
 import { ProjectsResource } from "./resources/projects.js";
 import { FlowsResource } from "./resources/flows.js";
@@ -84,6 +85,7 @@ export class TestImprintClient {
       opts.apiKey || (typeof process !== "undefined" ? process.env?.TESTIMPRINT_API_KEY : undefined);
     this.fetchImpl = opts.fetch || globalThis.fetch.bind(globalThis);
     this.timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    if (this.timeoutMs !== 0) validateDelay(this.timeoutMs, "Client timeout");
 
     this.projects = new ProjectsResource(this);
     this.flows = new FlowsResource(this);
@@ -109,6 +111,8 @@ export class TestImprintClient {
       headers?: Record<string, string>;
       responseType?: "json" | "text" | "bytes";
       maxBytes?: number;
+      /** Shorten the client timeout for this request. */
+      timeoutMs?: number;
     } = {},
   ): Promise<T> {
     const url = this.buildUrl(path, init.query);
@@ -121,9 +125,14 @@ export class TestImprintClient {
       reqInit.body = JSON.stringify(init.body);
     }
 
-    const controller = this.timeoutMs > 0 ? new AbortController() : null;
+    let timeoutMs = this.timeoutMs;
+    if (init.timeoutMs !== undefined) {
+      validateDelay(init.timeoutMs, "Request timeout");
+      timeoutMs = timeoutMs ? Math.min(timeoutMs, init.timeoutMs) : init.timeoutMs;
+    }
+    const controller = timeoutMs > 0 ? new AbortController() : null;
     if (controller) reqInit.signal = controller.signal;
-    const timer = controller ? setTimeout(() => controller.abort(), this.timeoutMs) : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
     try {
       const response = await this.fetchImpl(url, reqInit);
@@ -192,7 +201,7 @@ export class TestImprintClient {
     } catch (error) {
       if (error instanceof TestImprintError) throw error;
       if (controller?.signal.aborted || (error instanceof Error && error.name === "AbortError"))
-        throw new TestImprintError(0, `Request timed out after ${this.timeoutMs}ms`);
+        throw new TestImprintError(0, `Request timed out after ${timeoutMs}ms`);
       throw new TestImprintError(0, error instanceof Error ? error.message : String(error));
     } finally {
       if (timer) clearTimeout(timer);

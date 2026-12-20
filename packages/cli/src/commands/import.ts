@@ -1,3 +1,4 @@
+import { validReceipt } from "../../../../shared/verification.js";
 import { readFileSync, statSync } from "node:fs";
 import { stdin } from "node:process";
 import { createApiClient } from "../api.js";
@@ -80,6 +81,14 @@ export async function importCommand(
     reportId?: string;
     runs: Array<{ id: string; title: string }>;
   }>("/api/import", { method: "POST", body: JSON.stringify(payload) });
+  if (
+    !validReceipt(
+      result,
+      payload.reportId,
+      Array.isArray(payload.results) ? payload.results.length : undefined,
+    )
+  )
+    throw new Error("Import receipt was incomplete or inconsistent. Check the report in TestImprint.");
   success(
     `${result.duplicate ? "Already imported" : "Imported"} ${result.imported} test(s) as ${result.framework}.`,
   );

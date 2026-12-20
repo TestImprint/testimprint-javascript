@@ -174,3 +174,19 @@ test("redirects and conflicts stop immediately, transient errors retry once, no 
   assert.equal(JSON.parse(calls[2].body).reportId, JSON.parse(calls[3].body).reportId);
   assert.ok(!JSON.stringify(errors.mock.calls).includes("secret text"));
 });
+
+test("strict mode rejects another report's receipt and incomplete run lists", async t => {
+  const responses = [
+    { imported: 1, reportId: "other" },
+    { imported: 1, runs: [] },
+    { imported: 1, duplicate: "false" },
+    { imported: 1, reportId: "expected", runs: [{ id: "r1" }] },
+  ];
+  const calls = capture(t, n => Response.json(responses[n - 1]));
+  for (let i = 0; i < responses.length; i++) {
+    const reporter = new Reporter({ ...config, reportId: "expected" });
+    reporter.onTestEnd(spec(), result());
+    assert.deepEqual(await reporter.onEnd(finished), i === 3 ? undefined : { status: "failed" });
+  }
+  assert.equal(calls.length, responses.length);
+});

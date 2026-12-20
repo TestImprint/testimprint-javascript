@@ -16,6 +16,7 @@ try {
   assert.deepEqual(packs.map(p => p.name).sort(),
     ["@testimprint-dev/cli", "@testimprint-dev/sdk", "testimprint-playwright"]);
   for (const archive of packs) {
+    assert.equal(archive.version, manifest("package.json").version, archive.name + " version mismatch");
     const files = archive.files.map(f => f.path);
     for (const required of ["LICENSE", "README.md", "package.json", "dist/index.js"]) {
       assert.ok(files.includes(required), archive.name + " missing " + required);
@@ -38,6 +39,7 @@ try {
     assert.equal(typeof require("@testimprint-dev/sdk").TestImprintClient, "function");
     assert.equal(typeof require("@testimprint-dev/sdk/webhooks").parseWebhookEvent, "function");
     assert.equal(typeof Reporter, "function");
+    assert.equal(typeof require("testimprint-playwright").default, "function");
     const report = ${JSON.stringify(manifest("test/fixtures/checkout-retry.json"))};
     let uploads = 0;
     const api = new TestImprintClient({
@@ -45,7 +47,10 @@ try {
       fetch: async (url, init) => {
         assert.equal(new URL(url).pathname, "/api/import");
         assert.deepEqual(JSON.parse(init.body), report);
-        return Response.json({ imported: 2, duplicate: uploads++ > 0 });
+        return Response.json({
+          imported: 2, duplicate: uploads++ > 0, reportId: report.reportId,
+          runs: [{ id: "first" }, { id: "second" }],
+        });
       }
     });
     assert.equal((await api.imports.send(report)).duplicate, false);
@@ -59,8 +64,23 @@ try {
     const preview: TestImprintReporterOptions = { debug: true, reportId: report.reportId };
     const upload = (client: TestImprintClient): Promise<ImportResult> => client.imports.send(report);
   `);
+  writeFileSync(join(dir, "consumer.cts"), `
+    import SDK = require("@testimprint-dev/sdk");
+    import hooks = require("@testimprint-dev/sdk/webhooks");
+    import reporter = require("testimprint-playwright");
+    const client: SDK.TestImprintClient = SDK.createClient();
+    const parse = hooks.parseWebhookEvent;
+    const options: reporter.TestImprintReporterOptions = { debug: true };
+    const preview = new reporter.default(options);
+  `);
   run([resolve("node_modules/typescript/bin/tsc"), "--noEmit", "--strict", "--module",
-    "nodenext", "--target", "es2022", "consumer.mts"]);
+    "nodenext", "--target", "es2022", "consumer.mts", "consumer.cts"]);
+  // Optional output directory preserves the exact bytes installed by this consumer.
+  if (process.argv[2]) {
+    for (const { filename } of packs) {
+      writeFileSync(join(process.argv[2], filename), readFileSync(join(dir, filename)), { flag: "wx" });
+    }
+  }
   console.log("Packed CLI, SDK, webhook exports, reporter and TypeScript declarations verified.");
 } finally {
   rmSync(dir, { recursive: true, force: true });

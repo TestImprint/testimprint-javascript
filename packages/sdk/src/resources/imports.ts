@@ -1,3 +1,5 @@
+import { validReceipt } from "../../../../shared/verification.js";
+import { TestImprintError } from "../error.js";
 import type { TestImprintClient } from "../client.js";
 import type { ImportPayload, ImportOptions } from "../types.js";
 
@@ -18,13 +20,18 @@ export class ImportsResource {
 
   /** Submit a JUnit XML document from an existing test job. */
   junit(xml: string, options: ImportOptions = {}): Promise<ImportResult> {
-    return this.client.request("POST", "/api/import", {
-      body: { ...options, format: "junit", xml },
-    });
+    return this.send({ ...options, format: "junit", xml });
   }
 
   /** Submit TestImprint JSON or a JUnit payload, including an optional report ID. */
-  send(payload: ImportPayload): Promise<ImportResult> {
-    return this.client.request("POST", "/api/import", { body: payload });
+  async send(payload: ImportPayload): Promise<ImportResult> {
+    const receipt = await this.client.request<ImportResult>("POST", "/api/import", { body: payload });
+    const count = payload.format === "junit" ? undefined : payload.results.length;
+    if (!validReceipt(receipt, payload.reportId, count))
+      throw new TestImprintError(
+        0,
+        "Import receipt was incomplete or inconsistent. Check the report in TestImprint.",
+      );
+    return receipt;
   }
 }

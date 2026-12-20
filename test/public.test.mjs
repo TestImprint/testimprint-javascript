@@ -22,7 +22,7 @@ const result = {
 };
 
 // All requests stay on loopback or use an injected fetch implementation.
-async function fixture(t) {
+async function fixture(t, responses = {}) {
   const calls = [];
   const server = createServer(async (req, res) => {
     let payload = "";
@@ -31,6 +31,8 @@ async function fixture(t) {
     res.setHeader("Content-Type", "application/json");
     if (req.headers.authorization !== "Bearer " + token) {
       res.writeHead(401).end(JSON.stringify({ error: "Unauthorized" }));
+    } else if (Object.hasOwn(responses, req.url)) {
+      res.end(JSON.stringify(responses[req.url]));
     } else if (req.url === "/api/auth/whoami") {
       res.end(JSON.stringify({ user: { email: "demo@example.test" }, workspace: { name: "Demo" } }));
     } else if (req.url === "/api/import") {
@@ -124,6 +126,7 @@ test("SDK waits for a terminal verdict even when the first attempt failed", asyn
           status: terminal ? "passed" : "pending",
           terminal,
           attempts: terminal ? 2 : 1,
+          reasons: terminal ? [] : ["execution_pending"],
         },
       });
     },
@@ -165,4 +168,120 @@ test("CLI login scopes stored credentials to the original server", async (t) => 
   assert.equal(other.calls.length, 0);
   assert.equal((await cli(host, ["logout"], "", "")).code, 0);
   assert.equal((await cli(host, ["whoami"], "", "")).code, 1);
+});
+
+const passed = {
+  id: "r1",
+  status: "passed",
+  qualityVerdict: {
+    status: "passed",
+    terminal: true,
+    attempts: 1,
+    reasons: [],
+  },
+};
+const launch = { suiteId: "s1", runs: [{ id: "r1", flowId: "f1" }] };
+
+test("CLI and SDK reject unconfirmed, duplicate and mismatched suite runs", async (t) => {
+  const responses = { "/api/runs/r1": passed };
+  const host = await fixture(t, responses);
+  const client = createClient({ apiUrl: host.apiUrl, apiKey: token });
+  const targetUrl = "https://example.test";
+  const args = ["suites", "run", "s1", "--url", targetUrl, "--wait"];
+  for (const malformed of [
+    { ...launch, runs: [] },
+    { ...launch, runs: [{ id: " " }] },
+    { ...launch, runs: [...launch.runs, ...launch.runs] },
+    { ...launch, suiteId: "other" },
+  ]) {
+    responses["/api/suites/s1/run"] = malformed;
+    await assert.rejects(client.suites.dispatch("s1", { targetUrl }), /Suite dispatch/);
+    assert.equal((await cli(host, args)).code, 1);
+  }
+  assert.ok(host.calls.every((call) => call.url === "/api/suites/s1/run"));
+  responses["/api/flows/f1/run"] = { id: "", status: "pending" };
+  await assert.rejects(client.flows.dispatch("f1", { targetUrl }), /Flow dispatch/);
+  assert.equal((await cli(host, ["flows", "run", "f1", "--url", targetUrl])).code, 1);
+  responses["/api/suites/s1/run"] = launch;
+  assert.deepEqual(await client.suites.dispatch("s1", { targetUrl }), launch);
+  assert.equal((await cli(host, args)).code, 0);
+  responses["/api/runs/r1"] = {
+    ...passed,
+    qualityVerdict: {
+      ...passed.qualityVerdict,
+      status: "failed",
+      reasons: ["execution_failed"],
+    },
+  };
+  assert.equal((await cli(host, args)).code, 1);
+});
+
+test("a passing attempt with an invalid or mismatched verdict cannot pass CI", async (t) => {
+  const responses = {};
+  const host = await fixture(t, responses);
+  const client = createClient({ apiUrl: host.apiUrl, apiKey: token });
+  for (const malformed of [
+    { ...passed, id: "other" },
+    { ...passed, qualityVerdict: { ...passed.qualityVerdict, terminal: "false" } },
+    { ...passed, qualityVerdict: { ...passed.qualityVerdict, status: "pending" } },
+    { ...passed, qualityVerdict: { ...passed.qualityVerdict, attempts: 0 } },
+  ]) {
+    responses["/api/runs/r1"] = malformed;
+    await assert.rejects(client.runs.waitFor("r1"), /Invalid quality verdict/);
+    assert.equal((await cli(host, ["runs", "watch", "r1", "--timeout", "1"])).code, 1);
+  }
+});
+
+test("invalid CLI deadlines are rejected before dispatch and SDK rejects late verdicts", async (t) => {
+  const host = await fixture(t);
+  for (const timeout of ["0", "1.5", "2s", "Infinity"]) {
+    const attempt = await cli(host, [
+      "flows",
+      "run",
+      "f1",
+      "--url",
+      "https://example.test",
+      "--wait",
+      "--timeout",
+      timeout,
+    ]);
+    assert.equal(attempt.code, 1);
+    assert.match(attempt.err, /--timeout/);
+  }
+  assert.equal(host.calls.length, 0);
+  let polls = 0;
+  const client = createClient({
+    apiUrl: "https://example.test",
+    timeoutMs: 0,
+    fetch: async (_url, init) => {
+      polls++;
+      // This injected transport deliberately ignores aborts.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      assert.equal(init.signal.aborted, true);
+      return Response.json(passed);
+    },
+  });
+  await assert.rejects(client.runs.waitFor("r1", { timeoutMs: NaN }), /Timeout/);
+  await assert.rejects(client.runs.waitFor("r1", { pollIntervalMs: 0 }), /Poll interval/);
+  await assert.rejects(client.runs.waitFor("r1", { timeoutMs: 10 }), /Timed out waiting/);
+  assert.equal(polls, 1);
+});
+
+test("CLI and SDK reject incomplete or mismatched import receipts", async (t) => {
+  const responses = {};
+  const host = await fixture(t, responses);
+  const client = createClient({ apiUrl: host.apiUrl, apiKey: token });
+  const payload = { reportId: result.reportId, results: [{ title: "a", status: "passed" }] };
+  for (const malformed of [
+    { ...result, reportId: "another-report" },
+    { ...result, imported: 2, runs: [...result.runs, { id: "r2" }] },
+    { ...result, runs: [] },
+    { ...result, duplicate: "false" },
+  ]) {
+    responses["/api/import"] = malformed;
+    await assert.rejects(client.imports.send(payload), /Import receipt/);
+    const attempt = await cli(host, ["import", "-"], JSON.stringify(payload));
+    assert.equal(attempt.code, 1);
+    assert.doesNotMatch(attempt.out, /Imported/);
+  }
 });

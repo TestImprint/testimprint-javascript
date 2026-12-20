@@ -1,8 +1,9 @@
+import { validLaunch } from "../../../../shared/verification.js";
 import { projectQuery } from "./projects.js";
 import { createApiClient } from "../api.js";
 import { resolveConfig } from "../config.js";
 import { error, info, statusColor, table } from "../output.js";
-import { waitForRun } from "./runs.js";
+import { timeoutSeconds, waitForRun } from "./runs.js";
 
 type SuiteSummary = {
   id: string;
@@ -51,6 +52,7 @@ export async function suitesRunCommand(
     timeout?: string;
   },
 ): Promise<void> {
+  const timeoutMs = timeoutSeconds(opts.timeout ?? "600");
   const config = resolveConfig({ apiUrl: opts.api });
   const client = createApiClient(config);
 
@@ -82,15 +84,20 @@ export async function suitesRunCommand(
     runs: Array<{ id: string; flowId: string }>;
   }>(`/api/suites/${encodeURIComponent(suiteId)}/run`, { method: "POST", body: JSON.stringify(payload) });
 
+  if (!validLaunch(suiteId, launched))
+    throw new Error("Suite dispatch did not confirm a nonempty list of distinct runs.");
+
   info(`Suite ${launched.suiteId} dispatched ${launched.runs.length} run(s):`);
   for (const r of launched.runs) info(`  · ${r.id}`);
 
   if (opts.wait) {
-    const timeoutMs = (parseInt(opts.timeout ?? "600") || 600) * 1000;
+    const deadline = Date.now() + timeoutMs;
     let allPassed = true;
     for (const r of launched.runs) {
       info(`Waiting on ${r.id}…`);
-      const final = await waitForRun(client, r.id, timeoutMs);
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) throw new Error("Timed out waiting for suite " + suiteId + ".");
+      const final = await waitForRun(client, r.id, remaining);
       info(
         `  → ${statusColor(final.qualityVerdict.status)} (${final.qualityVerdict.attempts} attempt(s)) ${final.qualityVerdict.reasons.join(", ")}`,
       );

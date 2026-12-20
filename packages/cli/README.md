@@ -2,11 +2,14 @@
 
 Import JUnit reports from existing test jobs, dispatch TestImprint suites and inspect the final release verdict. Requires Node.js 22 or later.
 
+Download the [1.0.0-rc.1 release candidate](https://github.com/TestImprint/testimprint-javascript/releases/tag/v1.0.0-rc.1) and check its archive against `SHA256SUMS` before installing it.
+
 ```sh
+# Current npm release
 npm install --save-dev @testimprint-dev/cli
 
-# Or install the v0.2.1 archive from GitHub
-npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-dev-cli-0.2.1.tgz
+# To try the GitHub prerelease instead, install its verified local archive
+npm install --save-dev ./testimprint-dev-cli-1.0.0-rc.1.tgz
 npx testimprint --help
 ```
 
@@ -60,6 +63,6 @@ npx testimprint runs status RUN_ID --json
 npx testimprint reports export --run RUN_ID --output junit.xml
 ```
 
-With `--wait`, dispatch waits for the terminal quality verdict, including retries. A failed verdict, timeout or request error exits nonzero. Use `npx testimprint reports batches SUITE_ID` to find a batch before exporting a complete suite. Use `npx testimprint COMMAND --help` for available flags.
+In 1.0.0-rc.1, `--timeout` takes a positive whole number of seconds. With `--wait`, the timeout covers all runs in a suite together, including retries. Empty or duplicate run lists, invalid quality verdicts and incomplete import receipts now exit nonzero. A failed verdict, timeout or request error exits nonzero. Use `npx testimprint reports batches SUITE_ID` to find a batch before exporting a complete suite. Use `npx testimprint COMMAND --help` for available flags.
 
 [JavaScript packages](https://github.com/TestImprint/testimprint-javascript) · MIT

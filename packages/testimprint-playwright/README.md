@@ -6,11 +6,14 @@ Send Playwright results to TestImprint. A test that fails once and passes on ret
 
 Use Node.js 22 or later in a Playwright Test project.
 
+Download the [1.0.0-rc.1 release candidate](https://github.com/TestImprint/testimprint-javascript/releases/tag/v1.0.0-rc.1) and check its archive against `SHA256SUMS` before installing it.
+
 ```sh
+# Current npm release
 npm install --save-dev testimprint-playwright
 
-# Or install the v0.2.1 archive from GitHub
-npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-playwright-0.2.1.tgz
+# To try the GitHub prerelease instead, install its verified local archive
+npm install --save-dev ./testimprint-playwright-1.0.0-rc.1.tgz
 ```
 
 Add the reporter to `playwright.config.ts`. Use preview mode while evaluating it. This works without a TestImprint account, API key or outbound request from the reporter.
@@ -58,6 +61,8 @@ Explicit options take precedence over environment variables.
 The reporter uses Playwright’s [test ID](https://playwright.dev/docs/api/class-testcase#test-case-id), project, repeat index and destination to identify a test. Keep the destination string consistent between runs. Switching between a project ID and its name changes the test identity. If separate repositories reuse the same test paths, names and Playwright projects, assign different TestImprint projects.
 
 The highest retry index determines the final observed status and duration. Earlier attempts retain their status and duration. Interruptions become errors. Timed-out attempts are labeled as timeouts in retry history. The history format has no skipped attempt status, so a skip is represented by the final result when applicable. Expected failures retain their observed status.
+
+Starting in 1.0.0-rc.1, the reporter verifies the imported count and checks any returned report ID and run list against the upload. If the receipt is inconsistent, review the import in TestImprint before retrying. Enable `failOnError` to make a reporting error fail an otherwise passing job.
 
 For transport failures and HTTP 408, 500, 502, 503 or 504, the reporter retries once with the identical body and ID. Each request times out after 30 seconds. Replaying an identical report with the same ID returns the existing import. Different content with that ID causes an HTTP 409 conflict. Choose a new ID when rerunning tests, even on the same commit. Custom IDs accept 1–200 ASCII letters, digits and `._:/-`.
 

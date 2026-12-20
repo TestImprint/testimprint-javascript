@@ -1,8 +1,9 @@
+import { validRun } from "../../../../shared/verification.js";
 import { projectQuery } from "./projects.js";
 import { createApiClient } from "../api.js";
 import { resolveConfig } from "../config.js";
 import { error, info, statusColor, table } from "../output.js";
-import { waitForRun } from "./runs.js";
+import { timeoutSeconds, waitForRun } from "./runs.js";
 
 type FlowSummary = {
   id: string;
@@ -56,6 +57,7 @@ export async function flowsRunCommand(
     timeout?: string;
   },
 ): Promise<void> {
+  const timeoutMs = timeoutSeconds(opts.timeout ?? "300");
   const config = resolveConfig({ apiUrl: opts.api });
   const client = createApiClient(config);
 
@@ -88,10 +90,10 @@ export async function flowsRunCommand(
     { method: "POST", body: JSON.stringify(payload) },
   );
 
+  if (!validRun(run)) throw new Error("Flow dispatch did not confirm a run ID.");
   info(`Run ${run.id} dispatched (status: ${statusColor(run.status)}).`);
 
   if (opts.wait) {
-    const timeoutMs = (parseInt(opts.timeout ?? "300") || 300) * 1000;
     const final = await waitForRun(client, run.id, timeoutMs);
     info(
       `Quality: ${statusColor(final.qualityVerdict.status)} (${final.qualityVerdict.attempts} attempt(s)) ${final.qualityVerdict.reasons.join(", ")}`,

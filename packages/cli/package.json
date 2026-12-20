@@ -1,6 +1,6 @@
 {
   "name": "@testimprint-dev/cli",
-  "version": "0.2.1",
+  "version": "1.0.0-rc.1",
   "description": "TestImprint CLI for CI report uploads, test runs and release gates.",
   "license": "MIT",
   "type": "module",

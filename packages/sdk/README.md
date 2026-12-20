@@ -2,11 +2,14 @@
 
 A typed Node.js client for TestImprint. Import existing results, dispatch saved tests and check release readiness. The package provides ESM and CommonJS entry points and has no runtime dependencies. Use Node.js 22 or later.
 
+Download the [1.0.0-rc.1 release candidate](https://github.com/TestImprint/testimprint-javascript/releases/tag/v1.0.0-rc.1) and check its archive against `SHA256SUMS` before installing it.
+
 ```sh
+# Current npm release
 npm install @testimprint-dev/sdk
 
-# Or install the v0.2.1 archive from GitHub
-npm install https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-dev-sdk-0.2.1.tgz
+# To try the GitHub prerelease instead, install its verified local archive
+npm install ./testimprint-dev-sdk-1.0.0-rc.1.tgz
 ```
 
 ## Submit JUnit XML
@@ -50,6 +53,8 @@ for (const run of launch.runs) {
   if (final.qualityVerdict.status !== "passed") process.exitCode = 1;
 }
 ```
+
+In 1.0.0-rc.1, the SDK rejects missing or inconsistent import receipts, empty or duplicate suite dispatches and malformed quality verdicts. Pass positive integer milliseconds to `runs.waitFor` for `timeoutMs` and `pollIntervalMs`. A shorter request timeout still applies. Setting the client timeout to zero disables the general request timeout while preserving the deadline for a release check.
 
 The terminal quality verdict accounts for retries and outstanding reviews. A single attempt’s status may differ. Set `timeoutMs` on the client for individual HTTP requests. The default request timeout is 30 seconds. A `TestImprintError` carries the HTTP status and parsed response body. Transport errors use status 0.
 

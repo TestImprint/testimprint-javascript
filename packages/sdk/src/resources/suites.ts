@@ -1,5 +1,12 @@
+import { validLaunch } from "../../../../shared/verification.js";
+import { TestImprintError } from "../error.js";
 import type { TestImprintClient } from "../client.js";
 import type { Suite, SuiteDetail, Schedule, ScheduleCreate, ScheduleUpdate, RunDispatch } from "../types.js";
+
+type SuiteLaunch = {
+  suiteId: string;
+  runs: { id: string; flowId: string; matrixKey: string | null }[];
+};
 
 export class SuitesResource {
   constructor(private client: TestImprintClient) {}
@@ -41,11 +48,15 @@ export class SuitesResource {
    * Dispatch a run for every flow in the suite. Returns the list of run ids;
    * use {@link RunsResource.waitFor} on each to block on completion.
    */
-  dispatch(
-    id: string,
-    dispatch: RunDispatch,
-  ): Promise<{ suiteId: string; runs: { id: string; flowId: string; matrixKey: string | null }[] }> {
-    return this.client.request("POST", `/api/suites/${encodeURIComponent(id)}/run`, { body: dispatch });
+  async dispatch(id: string, dispatch: RunDispatch): Promise<SuiteLaunch> {
+    const launch = await this.client.request<SuiteLaunch>(
+      "POST",
+      `/api/suites/${encodeURIComponent(id)}/run`,
+      { body: dispatch },
+    );
+    if (!validLaunch(id, launch))
+      throw new TestImprintError(0, "Suite dispatch did not confirm a nonempty list of distinct runs.");
+    return launch;
   }
 
   listSchedules(id: string): Promise<Schedule[]> {
