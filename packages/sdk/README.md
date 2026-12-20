@@ -3,6 +3,9 @@
 A typed Node.js client for TestImprint. Import existing results, dispatch saved tests and check release readiness. The package provides ESM and CommonJS entry points and has no runtime dependencies. Use Node.js 22 or later.
 
 ```sh
+npm install @testimprint-dev/sdk
+
+# Or install the v0.2.1 archive from GitHub
 npm install https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-dev-sdk-0.2.1.tgz
 ```
 

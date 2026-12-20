@@ -8,11 +8,23 @@ Upload test results from an existing CI job, run a saved test suite, or report P
 | Integrate a release gate into a Node.js service | [`@testimprint-dev/sdk`](packages/sdk) |
 | Capture Playwright results, steps and retries | [`testimprint-playwright`](packages/testimprint-playwright) |
 
-## Install from the GitHub release
+## Install from npm
+
+Choose the package you need. Use Node.js 22 or later. Install the reporter in a project that already uses Playwright Test.
+
+```sh
+npm install --save-dev @testimprint-dev/cli
+npm install @testimprint-dev/sdk
+npm install --save-dev testimprint-playwright
+```
+
+[CLI on npm](https://www.npmjs.com/package/@testimprint-dev/cli) · [SDK on npm](https://www.npmjs.com/package/@testimprint-dev/sdk) · [Playwright reporter on npm](https://www.npmjs.com/package/testimprint-playwright)
 
 The CLI and SDK use the `@testimprint-dev` scope. The `@testimprint` scope on the npm registry is unaffiliated with TestImprint. If you used the original GitHub archives, update your SDK imports to `@testimprint-dev/sdk` when upgrading. The `testimprint` command and `testimprint-playwright` package name stay the same.
 
-Use the [v0.2.1 release](https://github.com/TestImprint/testimprint-javascript/releases/tag/v0.2.1) archives with npm. Pick the package you need. The reporter requires an existing Playwright Test project.
+## Install from the GitHub release
+
+Use the [v0.2.1 release](https://github.com/TestImprint/testimprint-javascript/releases/tag/v0.2.1) archives to install a specific build. The release includes SHA-256 checksums for all three packages.
 
 ```sh
 npm install --save-dev https://github.com/TestImprint/testimprint-javascript/releases/download/v0.2.1/testimprint-dev-cli-0.2.1.tgz
