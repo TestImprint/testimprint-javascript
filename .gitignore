@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+*.log
+.env
+.env.*
+.npmrc
+.testimprint/
+playwright-report/
+test-results/
+.DS_Store

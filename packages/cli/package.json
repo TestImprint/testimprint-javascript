@@ -1,0 +1,52 @@
+{
+  "name": "@testimprint/cli",
+  "version": "0.2.0",
+  "description": "TestImprint CLI for CI report uploads, test runs and release gates.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "testimprint": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsup --watch",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "testimprint",
+    "cli",
+    "qa",
+    "testing",
+    "playwright"
+  ],
+  "dependencies": {
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "tsup": "9.0.0",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TestImprint/testimprint-javascript.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/TestImprint/testimprint-javascript/tree/main/packages/cli#readme",
+  "bugs": {
+    "url": "https://github.com/TestImprint/testimprint-javascript/issues"
+  }
+}
